@@ -1,0 +1,14 @@
+*
+!*/
+!*.py
+!web/index.html
+!web/sample.json
+!README.md
+!docs/*.md
+!.github/**/*.yml
+!.github/dependabot.yml
+!Dockerfile
+!.gitignore
+!requirements.txt
+.venv/
+__pycache__/

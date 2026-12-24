@@ -1,0 +1,32 @@
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from recall import Index
+
+
+class Search(unittest.TestCase):
+    def test_sync(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            idx = Index()
+            for name in ["a.md","b.md",".hidden.md"]:
+                (root/name).write_text("secret" if name.startswith(".") else "before")
+            self.assertEqual(idx.sync(root)["total"],1)
+            self.assertFalse(idx.search("secret"))
+            self.assertEqual(idx.sync(root)["updated"],0)
+            self.assertTrue(idx.search("before"))
+            (root/"a.md").write_text("after")
+            (root/"b.md").unlink()
+            idx.sync(root)
+            self.assertFalse(idx.search("before"))
+            self.assertTrue(idx.search("after"))
+
+    def test_search(self):
+        idx = Index()
+        idx.sync()
+        self.assertEqual(idx.search("memoria in code")[0]["title"],"lookup.py")
+        self.assertFalse(idx.search("memoria",hybrid=False))
+        self.assertTrue(idx.search("पासवर्ड"))
+        self.assertFalse(idx.search('xyz" *'))
+        with self.assertRaises(ValueError):
+            idx.search("x"*161)

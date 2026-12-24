@@ -1,0 +1,57 @@
+{
+  "groups": [
+    "cache caching eviction memory memoria caché स्मृति",
+    "search retrieval ranking buscar búsqueda खोज",
+    "backup restore recovery copia recuperar पुनर्प्राप्ति",
+    "password credentials login contraseña पासवर्ड",
+    "latency performance speed velocidad गति",
+    "database sqlite sql datos डेटाबेस"
+  ],
+  "docs": [
+    [
+      "Cache eviction policy",
+      "Notes",
+      "Keep hot entries in memory. Evict the least recently used key when the byte budget is full."
+    ],
+    [
+      "lookup.py",
+      "Code",
+      "from functools import lru_cache\n\n@lru_cache(maxsize=128)\ndef lookup(key):\n    return key.casefold()"
+    ],
+    [
+      "Database recovery",
+      "Guide",
+      "Restore the latest SQLite backup into a temporary directory. Verify integrity before switching readers."
+    ],
+    [
+      "Search relevance",
+      "Notes",
+      "Combine lexical and semantic ranking using reciprocal rank fusion. Inspect missed queries separately."
+    ],
+    [
+      "Recuperar la contraseña",
+      "Guide",
+      "Usa el enlace de recuperación para cambiar la contraseña. Cierra las sesiones antiguas."
+    ],
+    [
+      "गति और विलंब",
+      "Notes",
+      "खोज की गति मापने के लिए हर अनुरोध का समय दर्ज करें।"
+    ],
+    [
+      "snapshot.sql",
+      "Code",
+      "-- Create a database backup\nVACUUM INTO 'snapshot.db';"
+    ],
+    [
+      "Latency study",
+      "Guide",
+      "Measure response time under load. Compare warm and cold runs with identical queries."
+    ],
+    [
+      "Búsqueda local",
+      "Notes",
+      "El índice de búsqueda permanece en el dispositivo. Los documentos nunca salen del equipo."
+    ]
+  ]
+}
