@@ -1,3 +1,5 @@
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -5,6 +7,17 @@ from recall import Index
 
 
 class Search(unittest.TestCase):
+    def test_missing_directory_leaves_no_database(self):
+        with TemporaryDirectory() as tmp:
+            db = Path(tmp) / "library.db"
+            result = subprocess.run(
+                [sys.executable, "-m", "recall", "index", str(Path(tmp) / "missing"), "--db", str(db)],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("directory", result.stderr)
+            self.assertFalse(db.exists())
+
     def test_sync(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
