@@ -20,8 +20,9 @@ jobs:
       - run: python benchmark.py
       - run: |
           docker build -t recall .
-          docker run -d -p 127.0.0.1:8000:8000 recall
-          curl --retry 6 --retry-connrefused -fsS 'http://localhost:8000/search?q=memoria' | grep 'Cache eviction'
+          docker run --name demo -d -p 127.0.0.1:8000:8000 recall
+          trap 'docker logs demo' EXIT
+          curl --retry 6 --retry-all-errors --retry-delay 2 -fsS 'http://localhost:8000/search?q=memoria' | grep 'Cache eviction'
           curl -fsS http://localhost:8000/ | grep 'Search your library'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/recall.db)" = 404
       - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
