@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Recall · Search library</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22%2319785a%22 d=%22M16 0L32 16 16 32 0 16Z%22/%3E%3C/svg%3E"><title>Recall · Search library</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:0 5%;background:#f7f8f5;color:#172e2b;font:15px/1.6 system-ui}header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{padding:24px 0;border-bottom:1px solid #dde3dd}strong{font-size:23px;letter-spacing:-1px;margin-right:auto}b{color:#19785a}small,footer{color:#52665d}h1{font-size:clamp(32px,5vw,56px);letter-spacing:-.055em;margin:45px 0 16px;line-height:1.2}input{font:inherit;font-size:18px;width:100%;padding:20px 24px;border:1px solid #abc7b9;border-radius:16px;box-shadow:0 8px 25px #163c2910;outline-color:#29856a}button,a{font:inherit;color:inherit;cursor:pointer}button{background:transparent;border:0;padding:7px 14px;border-radius:20px}button:hover{background:#e2eee7}nav{margin:20px 0;gap:4px}nav .active{background:#163e33;color:white}nav small{margin-left:auto}main{display:grid;grid-template-columns:1fr 1.1fr;gap:24px;align-items:start}section button{text-align:left;width:100%;padding:16px;display:block;border-bottom:1px solid #dee6df;border-radius:10px}section .active{background:#dcefe4;box-shadow:inset 3px 0 #218563}article{position:sticky;top:20px;background:white;border:1px solid #dde5df;padding:30px;border-radius:18px;min-height:310px;overflow-wrap:anywhere}pre{white-space:pre-wrap;font:16px/1.8 system-ui}article small{color:#187250}footer{margin:35px 0}footer a{margin-left:auto}@media(max-width:680px){main{display:flex;flex-direction:column-reverse;align-items:stretch}article{position:static;min-height:0;padding:18px}nav small{width:100%}}
 </style>
@@ -35,7 +35,7 @@ async function start(){
    const b=node('button',k);if(k.toLowerCase()===filter)b.className='active'
    b.onclick=()=>{input.value=input.value.replace(m?.[0]||'','');kind=k;render()};nav.append(b)
   }
-  nav.append(node('small',hits.length+' results · '+(performance.now()-t).toFixed(2)+' ms'))
+  nav.append(node('small',hits.length+(hits.length===1?' result · ':' results · ')+(performance.now()-t).toFixed(2)+' ms'))
   if(!hits.length)p.append(node('h2','No matches'),node('p','Clear the filter or try “backup”.'))
   hits.forEach((d,i)=>{
    const b=node('button',d.title);b.append(document.createElement('br'),node('small',d.type+' · '+(d.why||d.body.slice(0,35)+'…')))
