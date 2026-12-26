@@ -7,6 +7,20 @@ from recall import Index
 
 
 class Search(unittest.TestCase):
+    def test_query_length_cli(self):
+        with TemporaryDirectory() as tmp:
+            db = Path(tmp) / "library.db"
+            def search(size):
+                return subprocess.run(
+                    [sys.executable, "-m", "recall", "search", "x"*size, "--db", str(db)],
+                    capture_output=True, text=True,
+                )
+            result = search(161)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("160", result.stderr)
+            self.assertFalse(db.exists())
+            self.assertEqual(search(160).returncode, 0)
+
     def test_missing_directory_leaves_no_database(self):
         with TemporaryDirectory() as tmp:
             db = Path(tmp) / "library.db"

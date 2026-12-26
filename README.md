@@ -6,6 +6,8 @@ Search UTF-8 notes and code locally. Try **memoria in code** to find an English 
 
 ## Local use
 
+Search and demo accept queries up to 160 characters. Longer queries fail before the database opens.
+
 The index command checks that the notes directory exists before opening or creating the database.
 
 Run from the checkout with Python 3.13 and SQLite FTS5. The core uses the standard library.

@@ -20,6 +20,9 @@ def vector(words):
     return frozenset(i for i, group in enumerate(GROUPS) if terms & group)
 
 
+MAX_QUERY_LENGTH = 160
+
+
 class Index:
     def __init__(self, path=":memory:"):
         self.db = sqlite3.connect(path)
@@ -68,8 +71,8 @@ class Index:
         return dict(total=len(seen), updated=changed, removed=len(old))
 
     def search(self, q="", k=10, hybrid=True):
-        if len(q)>160 or not 1<=k<=50:
-            raise ValueError("Query limit 160 characters, k 1..50")
+        if len(q)>MAX_QUERY_LENGTH or not 1<=k<=50:
+            raise ValueError(f"Query limit {MAX_QUERY_LENGTH} characters, k 1..50")
         return json.loads(self.cached(q,k,hybrid))
 
     def _search(self,q,k,hybrid):
