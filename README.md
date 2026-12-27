@@ -43,3 +43,12 @@ In a virtual environment run `python -m pip install -r requirements.txt` then `p
 - `.github/` runs checks on pushes, PRs and Mondays at 04:17 UTC. Dependabot proposes weekly updates for Python, Docker and Actions. Review and merge manually. Only successful main pushes deploy Pages. Revert a bad commit via PR to redeploy the previous version.
 
 This first release uses a curated vocabulary. Neural embeddings, distributed peers and private web browsing are outside this release.
+
+## Broad concept searches
+
+Run `python benchmark_concepts.py` to measure top-three retrieval over 5,000
+synthetic concept matches. The script reports the median of nine uncached
+queries and measures Python allocations separately. SQLite native memory and
+index construction are excluded. Hybrid search scans matching concept bits
+but retains only the top k additional candidates plus existing keyword hits.
+This trades up to k extra row lookups for lower memory use on broad matches.

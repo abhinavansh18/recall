@@ -1,4 +1,5 @@
 import hashlib
+import heapq
 import json
 import math
 import re
@@ -99,7 +100,24 @@ class Index:
                 add(row,"Browse",0)
         mask = sum(1<<i for i in vector(words)) if hybrid else 0
         if mask:
-            for row in self.db.execute(sql+" AND (bits & ?) != 0",(kind,mask)):
-                sim = (mask & row["bits"]).bit_count()/math.sqrt(mask.bit_count()*row["bits"].bit_count())
-                add(row,"Concept",.08*sim)
+            # Keyword hits may gain concept credit even outside the concept top k.
+            # Only the best k remaining candidates can enter the final ranking.
+            def concept_only():
+                query = "SELECT rowid,bits FROM docs WHERE kind LIKE ? AND (bits & ?) != 0"
+                for row in self.db.execute(query, (kind, mask)):
+                    bits = row["bits"]
+                    sim = (mask & bits).bit_count() / math.sqrt(mask.bit_count()*bits.bit_count())
+                    score = .08 * sim
+                    if row["rowid"] in scores:
+                        item = scores[row["rowid"]]
+                        item["score"] += score
+                        item["why"].append("Concept")
+                    else:
+                        yield score, row["rowid"]
+
+            # nlargest preserves scan order for ties. Fetch previews only for finalists.
+            for score, rowid in heapq.nlargest(k, concept_only(), key=lambda pair: pair[0]):
+                row = self.db.execute(sql+" AND rowid=?", (kind, rowid)).fetchone()
+                if row is not None:
+                    add(row, "Concept", score)
         return json.dumps(sorted(scores.values(),key=lambda x:-x["score"])[:k],ensure_ascii=False)

@@ -57,3 +57,19 @@ class Search(unittest.TestCase):
         self.assertFalse(idx.search('xyz" *'))
         with self.assertRaises(ValueError):
             idx.search("x"*161)
+
+    def test_concept_top_k(self):
+        from recall import vector
+        idx = Index()
+        self.addCleanup(idx.db.close)
+        bits = sum(1 << i for i in vector(["memoria"]))
+        self.assertTrue(bits)
+        rows = [(str(i), "x"*1000, "Code", str(i), bits) for i in range(200)]
+        rows.append(("keyword", "memoria", "Code", "mixed", bits))
+        rows.append(("filtered", "memoria", "Notes", "other", bits))
+        idx.db.executemany("INSERT INTO docs VALUES(?,?,?,?,?)", rows)
+        result = idx.search("memoria in code", 3)
+        self.assertEqual([r["title"] for r in result], ["keyword", "0", "1"])
+        self.assertEqual(result[0]["why"], ["Keyword", "Concept"])
+        self.assertEqual(result[1]["preview"], "x"*900)
+        self.assertEqual(len(idx.search("memoria in code", 50)), 50)
